@@ -1,0 +1,68 @@
+services:
+  spring-cloud-config-server:
+    image: higur/microservices-v1-spring-cloud-config-server:0.0.1-SNAPSHOT
+    mem_limit: 700m
+    ports:
+      - "8888:8888"
+    networks:
+      - currency-network
+    environment:
+      SPRING_CLOUD_CONFIG_SERVER_GIT_URI: https://github.com/Higur1/currency-microservices-config-repo
+  currency-exchange-service:
+    image: higur/microservices-v1-currency-exchange-service:0.0.1-SNAPSHOT
+    mem_limit: 700m
+    ports:
+      - "8000:8000"
+    networks:
+      - currency-network
+    depends_on:
+      - naming-server
+      - spring-cloud-config-server
+    environment:
+      EUREKA.CLIENT.SERVICEURL.DEFAULTZONE: http://naming-server:8761/eureka
+      MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT: http://zipkin-service:9411/api/v2/spans
+      SPRING_CONFIG_IMPORT: optional:configserver:http://spring-cloud-config-server:8888
+      SPRING_PROFILES_ACTIVE: dev
+  currency-conversion-service:
+    image: higur/microservices-v1-currency-conversion-service:0.0.1-SNAPSHOT
+    mem_limit: 700m
+    ports:
+      - "8100:8100"
+    networks:
+      - currency-network
+    depends_on:
+      - naming-server
+      - spring-cloud-config-server
+    environment:
+      EUREKA.CLIENT.SERVICEURL.DEFAULTZONE: http://naming-server:8761/eureka
+      MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT: http://zipkin-service:9411/api/v2/spans
+      SPRING_CONFIG_IMPORT: optional:configserver:http://spring-cloud-config-server:8888
+      SPRING_PROFILES_ACTIVE: dev
+  naming-server:
+    image: higur/microservices-v1-naming-server:0.0.1-SNAPSHOT
+    mem_limit: 700m
+    ports:
+      - "8761:8761"
+    networks:
+      - currency-network
+  api-gateway:
+    image: higur/microservices-v1-api-gateway:0.0.1-SNAPSHOT
+    mem_limit: 700m
+    ports:
+      - "8765:8765"
+    networks:
+      currency-network:
+    depends_on:
+      - naming-server
+    environment:
+        EUREKA.CLIENT.SERVICEURL.DEFAULTZONE: http://naming-server:8761/eureka
+        MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT: http://zipkin-service:9411/api/v2/spans
+  zipkin-service:
+    image: openzipkin/zipkin:2.23
+    mem_limit: 300m
+    ports:
+      - "9411:9411"
+    networks:
+      - currency-network
+networks:
+  currency-network:

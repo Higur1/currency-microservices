@@ -1,0 +1,15 @@
+# Build
+target/
+*.jar
+*.class
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.vs/
+
+# SO / logs
+.DS_Store
+Thumbs.db
+*.log
