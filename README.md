@@ -29,6 +29,7 @@ Projeto de estudo com uma **arquitetura de microsserviços** completa em Java, u
 - [Experimentos para fazer](#experimentos-para-fazer)
 - [Estrutura do repositório](#estrutura-do-repositório)
 - [Detalhes interessantes](#detalhes-interessantes)
+- [Testes](#testes)
 - [Próximos passos](#próximos-passos)
 
 ---
@@ -379,8 +380,7 @@ currency-microservices/
 │   └── entities/  config/
 ├── naming-server/                  # Eureka Server
 ├── spring-cloud-config-server/     # Config Server (lê o config-repo no GitHub)
-├── docker-compose.yaml             # Orquestração dos containers
-└── urls.txt                        # Cola de URLs para testar
+└── docker-compose.yaml             # Orquestração dos containers
 ```
 
 ---
@@ -398,13 +398,31 @@ currency-microservices/
 
 ---
 
+## Testes
+
+Os serviços com lógica de negócio têm testes unitários e de repositório:
+
+- **Exchange**: controller (sucesso e par de moedas inexistente) e repositório com `@DataJpaTest` em H2.
+- **Conversion**: cálculo do total via Feign e via RestClient (interceptado com `MockRestServiceServer`), além do contrato do fallback de resiliência.
+
+Para rodar a suíte de um serviço:
+
+```bash
+cd currency-exchange-service && ./mvnw test
+cd currency-conversion-service && ./mvnw test
+```
+
+A mesma suíte roda automaticamente no GitHub Actions a cada push e pull request para a `main`, com um job por serviço.
+
+---
+
 ## Próximos passos
 
 - [ ] Health checks no Compose (`depends_on` com `condition: service_healthy`), para os clientes só subirem depois do Config Server pronto
 - [ ] Tornar o API Gateway também cliente do Config Server
 - [ ] Devolver **404** (e não 500) no Exchange quando a moeda não existe
-- [ ] Testes de unidade e de integração dos fluxos Gateway → Conversion → Exchange
-- [ ] Pipeline de CI com GitHub Actions (build e testes de cada módulo)
+- [ ] Testes de integração dos fluxos Gateway → Conversion → Exchange
+- [x] Pipeline de CI com GitHub Actions (build e testes de cada módulo)
 - [ ] Trocar H2 por PostgreSQL com container no Compose
 - [ ] Autenticação no Gateway (Spring Security + JWT/OAuth2)
 - [ ] Atualização de configuração sem reiniciar (`@RefreshScope` + `/actuator/refresh`)
