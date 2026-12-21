@@ -5,6 +5,7 @@
 ![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2026.0.0--SNAPSHOT-6DB33F?logo=spring&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 ![Maven](https://img.shields.io/badge/Maven-Wrapper-C71A36?logo=apachemaven&logoColor=white)
+[![CI](https://github.com/Higur1/currency-microservices/actions/workflows/ci.yml/badge.svg)](https://github.com/Higur1/currency-microservices/actions/workflows/ci.yml)
 
 Projeto de estudo com uma **arquitetura de microsserviços** completa em Java, usando o ecossistema **Spring Cloud**. O domínio é simples de propósito (conversão de moedas) para que o foco fique no que importa: **como os serviços se descobrem, se comunicam, se protegem de falhas, são configurados por ambiente e observados**.
 
